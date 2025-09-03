@@ -14,6 +14,9 @@ import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.fragment.NavHostFragment;
 
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+
 import com.example.expensetracker.databinding.FragmentFirstBinding;
 
 import java.util.ArrayList;
@@ -26,6 +29,10 @@ public class FirstFragment extends Fragment {
     private ListView listExpenses;
     private ArrayList<String> expenses;
     private ArrayAdapter<String> adapter;
+
+    private DatabaseReference databaseReference;
+
+
 
    private TextView textTotal;
    private double total = 0.0;
@@ -48,6 +55,8 @@ public class FirstFragment extends Fragment {
 
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        databaseReference = FirebaseDatabase.getInstance().getReference("expenses");
+
 
         editDescription = view.findViewById(R.id.editDescription);
         editAmount = view.findViewById(R.id.editAmount);
@@ -67,6 +76,12 @@ public class FirstFragment extends Fragment {
                 double amount = Double.parseDouble(amountText);
                 expenses.add(desc + " - $" + amount);
                 total += amount;
+
+                String expenseId = databaseReference.push().getKey();
+                if (expenseId != null) {
+                    Expense expense = new Expense(desc, amountText);
+                    databaseReference.child(expenseId).setValue(expense);
+                }
 
 
                 adapter.notifyDataSetChanged();
